@@ -7,3 +7,4 @@
 ^plans$
 ^\.implementation-state\.json$
 ^code-report\.md$
+^dev$

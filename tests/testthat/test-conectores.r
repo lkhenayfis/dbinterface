@@ -17,7 +17,7 @@ test_that("Testa conexao mock -- Local", {
 
 test_that("Testa conexao mock -- S3", {
 
-    skip_if(!nzchar(Sys.getenv("AWS_ACCESS_KEY_ID")), "AWS credentials not set")
+    skip_if_no_localstack()
     arq  <- "s3://ons-pem-historico/hidro/rodadas-smap/sintetico/schema.json"
     conn <- conectamock(arq)
     expect_true(inherits(conn, "mock"))

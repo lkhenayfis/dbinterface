@@ -31,7 +31,7 @@ test_that("Leitura de banco mock", {
 })
 
 test_that("Leitura de banco S3 padrao", {
-    skip_if(!nzchar(Sys.getenv("AWS_ACCESS_KEY_ID")), "AWS credentials not set")
+    skip_if_no_localstack()
     arq <- "s3://ons-pem-historico/hidro/rodadas-smap/sintetico/schema.json"
     conn <- conectamock(arq)
 
