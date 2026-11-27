@@ -114,7 +114,9 @@ schema2tabela <- function(schema, no_master = FALSE) {
 
     particoes <- if (length(schema$partitions) > 0) {
         vapply(schema$partitions, "[[", "name", FUN.VALUE = character(1L))
-    } else NULL
+    } else {
+        NULL
+    }
     new <- new_tabela(schema$name, campos, schema$uri, schema$fileType,
         particoes, schema$description, no_master)
 }
@@ -192,17 +194,19 @@ lista_conteudo <- function(tabela) UseMethod("lista_conteudo")
 
 #' @rdname lista_conteudo
 
-lista_conteudo.tabela_local <- function(tabela) list.files(attr(tabela, "uri"))
+lista_conteudo.tabela_local <- function(tabela) {
+    sort(list.files(attr(tabela, "uri")), method = "radix")
+}
 
 #' @rdname lista_conteudo
 
 lista_conteudo.tabela_s3 <- function(tabela) {
-    splitted <- strsplit(attr(tabela, "uri"), "/")[[1]]
-    bucket <- do.call(file.path, as.list(c(head(splitted, 3), "")))
-    prefix <- do.call(file.path, as.list(c(splitted[-seq(3)], "")))
-    out <- aws.s3::get_bucket(bucket, prefix)
+    s3 <- split_uri_s3(attr(tabela, "uri"), dir = TRUE)
+    out <- do.call(aws.s3::get_bucket, c(list(s3$bucket, s3$key), s3_endpoint_opts()))
     out <- unname(vapply(out, "[[", "Key", FUN.VALUE = character(1L)))
-    out <- sub(prefix, "", out)
+    hit <- startsWith(out, s3$key)
+    out[hit] <- substring(out[hit], nchar(s3$key) + 1L)
+    out <- sort(out, method = "radix")
     return(out)
 }
 

@@ -71,9 +71,9 @@ outer_reader_local <- function(inner_fun, ...) inner_fun
 
 outer_reader_s3 <- function(inner_fun, ...) {
     function(x, ...) {
-        x <- strsplit(x, "/")[[1]]
-        bucket <- do.call(file.path, as.list(c(head(x, 3), "")))
-        object <- do.call(file.path, as.list(c(x[-seq(3)])))
-        aws.s3::s3read_using(inner_fun, object = object, bucket = bucket, ...)
+        s3 <- split_uri_s3(x)
+        aws.s3::s3read_using(
+            inner_fun, object = s3$key, bucket = s3$bucket, opts = s3_endpoint_opts(), ...
+        )
     }
 }

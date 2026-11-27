@@ -1,3 +1,28 @@
+# dbinterface 0.11.0
+
+## Novas funcionalidades
+
+- `use_s3_endpoint()` e
+  `s3_endpoint_opts()` exportadas; opcoes `dbinterface.s3.endpoint`,
+  `dbinterface.s3.region` e `dbinterface.s3.use_https`; a variavel de ambiente `AWS_S3_ENDPOINT`
+  e usada como fallback apenas para o endpoint; `region = ""` para endpoints customizados.
+- Toda leitura, escrita e listagem de particoes em S3 respeita o endpoint configurado; sem nenhuma
+  configuracao, o comportamento permanece inalterado.
+
+## Bug fixes
+
+- O prefixo das listagens S3 agora e removido de forma literal e ancorada, de modo que chaves
+  contendo metacaracteres de regex nao quebram mais a listagem.
+
+## Misc
+
+- Os testes de S3 rodam contra o LocalStack (`dev/localstack/`, `docker compose up -d --wait`) e
+  sao pulados quando ele esta inacessivel; `DBINTERFACE_REQUIRE_LOCALSTACK=true` transforma o skip
+  em falha.
+- `withr` adicionado a `Suggests`; testthat >= 3.1.7.
+- O registro `S3method(collect, default)` foi removido do `NAMESPACE` (`collect.default`
+  permanece interna).
+
 # dbinterface 0.10.0
 
 ## Breaking changes

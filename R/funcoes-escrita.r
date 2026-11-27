@@ -71,9 +71,9 @@ outer_writer_local <- function(inner_fun, ...) inner_fun
 
 outer_writer_s3 <- function(inner_fun, ...) {
     function(x, file, ...) {
-        file <- strsplit(file, "/")[[1]]
-        bucket <- do.call(file.path, as.list(c(head(file, 3), "")))
-        object <- do.call(file.path, as.list(c(file[-seq(3)])))
-        aws.s3::s3write_using(x, inner_fun, object = object, bucket = bucket, ...)
+        s3 <- split_uri_s3(file)
+        aws.s3::s3write_using(
+            x, inner_fun, object = s3$key, bucket = s3$bucket, opts = s3_endpoint_opts(), ...
+        )
     }
 }

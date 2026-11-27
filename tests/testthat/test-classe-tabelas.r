@@ -107,3 +107,41 @@ test_that("Criacao de tabelas -- dado teste c/ particao", {
 
     null <- file.remove(arq)
 })
+
+test_that("lista_conteudo local retorna ordem de bytes", {
+
+    cand <- c("en_US.UTF-8", "pt_BR.UTF-8", "en_US.utf8", "pt_BR.utf8")
+    ok <- cand[vapply(cand, function(l) {
+        old <- Sys.getlocale("LC_COLLATE")
+        on.exit(Sys.setlocale("LC_COLLATE", old))
+        suppressWarnings(nzchar(Sys.setlocale("LC_COLLATE", l)))
+    }, logical(1))]
+    skip_if(length(ok) == 0, "nenhum locale de collation nao-C disponivel")
+    withr::local_collate(ok[1])
+
+    dir <- withr::local_tempdir()
+    file.create(file.path(dir, c("a.parquet", "B.parquet")))
+    tab <- structure(list(), uri = dir, class = c("tabela_local", "tabela"))
+
+    expect_identical(lista_conteudo(tab), c("B.parquet", "a.parquet"))
+})
+
+test_that("lista_conteudo s3 retorna ordem de bytes", {
+
+    skip_if_not_installed("aws.s3")
+    withr::local_options(list(
+        dbinterface.s3.endpoint = NULL,
+        dbinterface.s3.region = NULL,
+        dbinterface.s3.use_https = NULL
+    ))
+    withr::local_envvar(c(AWS_S3_ENDPOINT = NA))
+    local_mocked_bindings(
+        get_bucket = function(...) {
+            list(list(Key = "dir/tab/a.parquet"), list(Key = "dir/tab/B.parquet"))
+        },
+        .package = "aws.s3"
+    )
+    tab <- structure(list(), uri = "s3://bucket/dir/tab", class = c("tabela_s3", "tabela"))
+
+    expect_identical(lista_conteudo(tab), c("B.parquet", "a.parquet"))
+})

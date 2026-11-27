@@ -1,6 +1,6 @@
 Package: dbinterface
 Title: Backend Para Acesso A Bancos Mock e Morgana
-Version: 0.10
+Version: 0.11
 Authors@R: 
     person("Lucas", "Khenayfis", , "lucaskhenayfis@gmail.com", role = c("aut", "cre"))
 Description: Backend para interface com bancos `mock` (em diretorios locais
@@ -19,10 +19,11 @@ Imports:
     xfun (>= 0.39),
     cli (>= 3.6)
 Suggests:
-    testthat (>= 3.0.0),
+    testthat (>= 3.1.7),
     arrow (>= 11.0.0),
     aws.s3 (>= 0.3),
-    httr2 (>= 0.2.3)
+    httr2 (>= 0.2.3),
+    withr (>= 2.4.0)
 Config/testthat/edition: 3
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
