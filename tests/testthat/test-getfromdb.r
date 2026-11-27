@@ -34,13 +34,16 @@ test_that("Leitura de banco S3 padrao", {
     skip_if_no_localstack()
     arq <- "s3://ons-pem-historico/hidro/rodadas-smap/sintetico/schema.json"
     conn <- conectamock(arq)
+    conn_local <- conectamock(system.file("extdata/cpart_parquet/schema.json", package = "dbinterface"))
 
     dat1 <- getfromdb(conn, "subbacias", codigo = "AVERMELHA")
-    expect_snapshot_value(dat1, style = "serialize")
+    expect_identical(dat1, getfromdb(conn_local, "subbacias", codigo = "AVERMELHA"))
 
     dat2 <- getfromdb(conn, "precipitacao_observada", codigo = "AVERMELHA",
         data_previsao = "2020-01-01")
-    expect_snapshot_value(dat2, style = "serialize")
+    dat2_local <- getfromdb(conn_local, "precipitacao_observada", codigo = "AVERMELHA",
+        data_previsao = "2020-01-01")
+    expect_identical(dat2, dat2_local)
 })
 
 test_that("conectamorgana e bloqueado enquanto a API esta offline", {

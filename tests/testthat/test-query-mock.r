@@ -87,13 +87,8 @@ test_that("Leitura de dados mock -- Local RDS", {
 test_that("Leitura de dados mock -- S3", {
 
     skip_if_no_localstack()
-    # existe um problema de timeout ainda nao controlado nas conexoes com a aws, ainda mais em
-    # casos de bancos muito grandes
-    # para evitar isso aqui, e agilizar o teste, e feita uma simplificacao
-    schema <- aws.s3::s3read_using(jsonlite::read_json,
-        bucket = "s3://ons-pem-historico/", object = "hidro/rodadas-smap/sintetico/schema.json")
-    schema$tables <- schema$tables[c(5, 6)]
-    conn <- conectamock(schema)
+    conn <- conectamock("s3://ons-pem-historico/hidro/rodadas-smap/sintetico/schema.json")
+    conn_local <- conectamock(system.file("extdata/cpart_parquet/schema.json", package = "dbinterface"))
 
     # checagem de particionamento ----------------------------------------
 
@@ -104,7 +99,7 @@ test_that("Leitura de dados mock -- S3", {
 
     query <- parseargs(conn$tabelas$subbacias, c("codigo", "nome", "bacia_smap"), codigo = "BAIXOIG")
     dat1  <- suppressWarnings(proc_query_mock_spart(conn, query))
-    expect_snapshot_value(unlist(dat1), style = "deparse")
+    expect_identical(dat1, suppressWarnings(proc_query_mock_spart(conn_local, query)))
 
     dat1.1 <- suppressWarnings(getfromdb(conn, "subbacias", c("codigo", "nome", "bacia_smap"), codigo = "BAIXOIG"))
     expect_identical(dat1, dat1.1)
@@ -114,10 +109,34 @@ test_that("Leitura de dados mock -- S3", {
     query <- parseargs(conn$tabelas$vazoes, c("data", "codigo", "vazao"),
         codigo = "AVERMELHA", data = "2020-01-01")
     dat1  <- suppressWarnings(proc_query_mock_cpart(conn, query))
-    expect_snapshot_value(unlist(dat1), style = "deparse")
+    expect_identical(dat1, suppressWarnings(proc_query_mock_cpart(conn_local, query)))
 
     dat1.1 <- suppressWarnings(getfromdb(conn, "vazoes", c("data", "codigo", "vazao"),
-        codigo = "AVERMELHA", data = "2020-01-01"))
+            codigo = "AVERMELHA", data = "2020-01-01"))
     expect_identical(dat1, dat1.1)
 
+})
+
+test_that("Leitura de dados mock -- S3 RDS", {
+
+    skip_if_no_localstack()
+    conn <- conectamock("s3://ons-pem-historico/hidro/rodadas-smap/modelos/schema.json")
+    conn_local <- conectamock(system.file("extdata/models-db/schema.json", package = "dbinterface"))
+
+    # checagem de particionamento ----------------------------------------
+
+    expect_true(!checa_particao(conn, list(FROM = "elementos")))
+    expect_true(checa_particao(conn, list(FROM = "modelos")))
+
+    # leitura de tabela com particao -------------------------------------
+
+    read <- getfromdb(conn, "modelos", codigo = 1)
+    expect_true(is.list(read))
+    expect_true(length(read) == 1)
+    expect_true(inherits(read[[1]], "lm"))
+    expect_identical(read, getfromdb(conn_local, "modelos", codigo = 1))
+
+    # leitura de tabela sem particao -------------------------------------
+
+    expect_identical(getfromdb(conn, "elementos"), getfromdb(conn_local, "elementos"))
 })

@@ -1,4 +1,15 @@
 
+normaliza_conexao <- function(conn) {
+    attr(conn, "uri") <- NULL
+    conn$tabelas <- lapply(conn$tabelas, function(tab) {
+        attr(tab, "uri") <- NULL
+        attr(tab, "reader_func") <- NULL
+        class(tab) <- setdiff(class(tab), c("tabela_s3", "tabela_local"))
+        tab
+    })
+    conn
+}
+
 test_that("Testa conexao mock -- Local", {
 
     arq  <- system.file("extdata/cpart_parquet/schema.json", package = "dbinterface")
@@ -30,6 +41,10 @@ test_that("Testa conexao mock -- S3", {
     schema <- compoe_schema(arq)
     conn3 <- conectamock(schema)
     expect_identical(conn, conn3)
+
+    arq_local <- system.file("extdata/cpart_parquet/schema.json", package = "dbinterface")
+    esperado <- normaliza_conexao(conectamock(arq_local))
+    for (cc in list(conn, conn2, conn3)) expect_identical(normaliza_conexao(cc), esperado)
 })
 
 test_that("conectamorgana e bloqueado enquanto a API esta offline", {

@@ -82,6 +82,7 @@ split_uri_s3 <- function(uri, dir = FALSE) {
     parts <- strsplit(uri, "/")[[1]]
     bucket <- do.call(file.path, as.list(c(head(parts, 3), "")))
     segs <- parts[-seq(3)]
+    segs <- segs[segs != "."]
     if (dir) segs <- c(segs, "")
     key <- do.call(file.path, as.list(segs))
     return(list(bucket = bucket, key = key))

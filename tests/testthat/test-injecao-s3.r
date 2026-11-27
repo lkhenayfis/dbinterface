@@ -1,7 +1,7 @@
 
 uri_schema_s3 <- "s3://ons-pem-historico/hidro/rodadas-smap/sintetico/schema.json"
 uri_tabela_s3 <- "s3://ons-pem-historico/hidro/rodadas-smap/sintetico/./ass"
-chave_listada <- "hidro/rodadas-smap/sintetico/./ass/schema.json"
+chave_listada <- "hidro/rodadas-smap/sintetico/ass/schema.json"
 
 isola_config_s3 <- function(env = parent.frame()) {
     withr::local_options(list(
@@ -80,7 +80,7 @@ test_that("Listagem s3 nao configurada chama get_bucket com dois argumentos posi
 
     expect_identical(
         rec$listagem,
-        list("s3://ons-pem-historico/", "hidro/rodadas-smap/sintetico/./ass/")
+        list("s3://ons-pem-historico/", "hidro/rodadas-smap/sintetico/ass/")
     )
     expect_equal(out, "schema.json")
 })
@@ -101,7 +101,7 @@ test_that("Leitura, escrita e listagem s3 configuradas repassam endpoint, region
     expect_identical(rec$escrita$opts, opts_configuradas)
     expect_identical(
         rec$listagem,
-        c(list("s3://ons-pem-historico/", "hidro/rodadas-smap/sintetico/./ass/"), opts_configuradas)
+        c(list("s3://ons-pem-historico/", "hidro/rodadas-smap/sintetico/ass/"), opts_configuradas)
     )
 })
 

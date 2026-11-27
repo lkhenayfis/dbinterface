@@ -113,7 +113,7 @@ test_that("Testa s3_endpoint_opts -- nao ha fallback para AWS_DEFAULT_REGION", {
     expect_identical(s3_endpoint_opts(), list())
 })
 
-test_that("Testa split_uri_s3 -- identico ao split legado para URIs representativas", {
+test_that("Testa split_uri_s3 -- identico ao split legado para URIs sem segmento ponto", {
 
     legacy <- function(u, dir) {
         x <- strsplit(u, "/")[[1]]
@@ -126,11 +126,11 @@ test_that("Testa split_uri_s3 -- identico ao split legado para URIs representati
 
     uris <- c(
         "s3://ons-pem-historico/hidro/rodadas-smap/sintetico/schema.json",
-        "s3://ons-pem-historico/hidro/rodadas-smap/sintetico/./ass",
-        "s3://ons-pem-historico/hidro/rodadas-smap/sintetico/./ass/schema.json",
         "s3://ons-pem-historico/hidro/rodadas-smap/sintetico/",
         "s3://b/k",
-        "s3://ons-pem-historico/hidro/rodadas-smap/modelos/./modelos"
+        "s3://b/k1/../k2",
+        "s3://b/k1//k2",
+        "s3://b/.k/a.b"
     )
 
     invisible(lapply(c(FALSE, TRUE), function(dir) {
@@ -140,10 +140,25 @@ test_that("Testa split_uri_s3 -- identico ao split legado para URIs representati
     }))
 })
 
-test_that("Testa split_uri_s3 -- valor literal com segmento ponto e dir = TRUE", {
+test_that("BUG FIX: split_uri_s3 descarta segmentos '.' da chave", {
 
     expect_identical(
         split_uri_s3("s3://b/k1/./k2", dir = TRUE),
-        list(bucket = "s3://b/", key = "k1/./k2/")
+        list(bucket = "s3://b/", key = "k1/k2/")
+    )
+    expect_identical(
+        split_uri_s3("s3://ons-pem-historico/hidro/rodadas-smap/sintetico/./ass", dir = TRUE),
+        list(bucket = "s3://ons-pem-historico/", key = "hidro/rodadas-smap/sintetico/ass/")
+    )
+    expect_identical(
+        split_uri_s3("s3://ons-pem-historico/hidro/rodadas-smap/sintetico/./ass/schema.json"),
+        list(
+            bucket = "s3://ons-pem-historico/",
+            key = "hidro/rodadas-smap/sintetico/ass/schema.json"
+        )
+    )
+    expect_identical(
+        split_uri_s3("s3://ons-pem-historico/hidro/rodadas-smap/modelos/./modelos", dir = TRUE)$key,
+        "hidro/rodadas-smap/modelos/modelos/"
     )
 })

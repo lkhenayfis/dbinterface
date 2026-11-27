@@ -13,6 +13,10 @@
 
 - O prefixo das listagens S3 agora e removido de forma literal e ancorada, de modo que chaves
   contendo metacaracteres de regex nao quebram mais a listagem.
+- URIs S3 com segmentos `.` (por exemplo `s3://bucket/raiz/./tabela`, compostas a partir de `uri`
+  relativas `./tabela` no `schema.json`) tem esses segmentos removidos da chave em leituras,
+  escritas e listagens; antes a listagem retornava vazia, pois o prefixo e comparado literalmente
+  pelo S3. Segmentos `..` e barras repetidas permanecem inalterados.
 
 ## Misc
 
