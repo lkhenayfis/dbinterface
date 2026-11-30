@@ -1,3 +1,10 @@
+# dbinterface 0.11.1
+
+## Bug fixes
+
+- Ocorria um erro na funcao `corrigeposix`: `tryDT` nao estava reatribuindo `tibbles` convertidas
+  para `data.table` corretamente, o que causava erro na conversao do fuso posteriormente
+
 # dbinterface 0.11.0
 
 ## Novas funcionalidades
