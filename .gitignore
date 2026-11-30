@@ -2,3 +2,5 @@ informals
 .Renviron
 plans/**
 *.tar.gz
+/stack-up
+/stack-down
