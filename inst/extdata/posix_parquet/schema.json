@@ -1,0 +1,13 @@
+{
+  "application": "pos-processamento-smap",
+  "name": "banco-posix",
+  "description": "Fixture nao particionado com coluna 'data' em datetime/POSIXct para testar o fluxo connect -> read -> corrigeposix",
+  "version": "1.0",
+  "modifiedTime": "2026-11-30 00:00:00",
+  "tables": [
+    {
+      "name": "vazoes",
+      "uri": "./vazoes"
+    }
+  ]
+}

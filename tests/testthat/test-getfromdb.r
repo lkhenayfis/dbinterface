@@ -51,4 +51,24 @@ test_that("conectamorgana e bloqueado enquanto a API esta offline", {
     expect_error(conectamorgana(arq), "morgana atualmente indisponivel")
 })
 
+test_that("Fluxo connect -> read -> corrigeposix com coluna POSIXct (tabela nao particionada)", {
+
+    # posix_parquet/vazoes e uma copia nao particionada de vazoes cuja coluna 'data' e datetime
+    # (POSIXct). Exercita o caminho spart (sem rbindlist): collect() devolve um tibble, entao antes
+    # da reatribuicao de tryDT em query-mock.r o tibble chegava a corrigeposix e o `:=` falhava.
+    arq  <- system.file("extdata/posix_parquet/schema.json", package = "dbinterface")
+    conn <- conectamock(arq)
+
+    dat <- getfromdb(conn, "vazoes", codigo = "AVERMELHA")
+
+    expect_s3_class(dat, "data.table")
+    expect_true(inherits(dat$data, "POSIXct"))
+    expect_identical(attr(dat$data, "tzone"), "GMT")
+    expect_identical(unique(dat$codigo), "AVERMELHA")
+    expect_identical(
+        as.character(dat$data),
+        c("2010-01-01 12:00:00", "2010-01-02 12:00:00", "2010-01-03 12:00:00")
+    )
+})
+
 options(warn = w)

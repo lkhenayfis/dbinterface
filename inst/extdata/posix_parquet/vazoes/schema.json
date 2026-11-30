@@ -1,0 +1,21 @@
+{
+  "name": "vazoes",
+  "description": "Dados de vazao observada com a coluna 'data' em datetime/POSIXct (tabela nao particionada)",
+  "uri": "./vazoes",
+  "fileType": ".parquet.gzip",
+  "columns": [
+    {
+      "name": "data",
+      "type": "datetime"
+    },
+    {
+      "name": "codigo",
+      "type": "string"
+    },
+    {
+      "name": "vazao",
+      "type": "float"
+    }
+  ],
+  "partitions": []
+}

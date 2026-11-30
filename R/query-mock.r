@@ -60,7 +60,7 @@ proc_query_mock_spart <- function(conexao, query) {
 
     for (q in query$WHERE) dat <- apply_where(dat, q)
     dat <- collect(dat)
-    tryDT(dat)
+    dat <- tryDT(dat)
 
     dat <- apply_select(dat, query$SELECT)
 
