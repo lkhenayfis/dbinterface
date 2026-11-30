@@ -8,3 +8,6 @@
 ^\.implementation-state\.json$
 ^code-report\.md$
 ^dev$
+^data-raw$
+^stack-up$
+^stack-down$
