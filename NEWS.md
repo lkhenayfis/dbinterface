@@ -1,3 +1,10 @@
+# feat/upd-aws
+
+## Misc
+
+- As chaves estaticas da AWS foram revogadas, deixando os testes de S3 silenciosamente quebrados.
+  O endpoint S3 passou a ser configuravel (`use_s3_endpoint()` / `s3_endpoint_opts()`), os testes de S3 migraram para paridade S3 == local contra um LocalStack loopback, e o LocalStack foi conectado ao job de CI `test-coverage` com `DBINTERFACE_REQUIRE_LOCALSTACK=true` (um stack inacessivel passa a falhar o CI em vez de pular).
+
 # dbinterface 0.11.0
 
 ## Novas funcionalidades
